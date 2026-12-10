@@ -1,0 +1,65 @@
+# -------------------------- 核心维度配置 --------------------------
+target_dimension: "economical"
+dimension_definitions:
+  physical:
+    subgroups:
+      weak: "CFS 6-8级，ADL 10-30分，无法独立完成进食、穿衣、洗漱等基础日常生活活动，需他人全程协助，合并2种及以上重度慢性病；MMSE 10-15分，符合中度认知障碍诊断标准，可识别至亲但无法回忆近期事件，外出需全程陪同"
+      common: "CFS 3-4级，ADL 50-70分，患1-2种常见慢性病，需长期服药但可完全独立完成日常事务；MMSE 21-26分，符合增龄相关的轻度认知衰退表现，偶尔忘事但不影响独立生活与决策"
+      strong: "CFS 1-2级，ADL ≥80分，无重大慢性病，肌肉量与运动能力处于同龄人群前20%水平，可规律参与中低强度运动；MMSE ≥27分，思维敏捷，记忆力优于同龄老人，可自主学习新技能"
+  economical:
+    subgroups:
+      weak: "无稳定退休金，仅依靠低保、特困救助或子女零散接济度日，无自有房产、无应急储蓄等可变现资产，月可支配收入低于当地最低生活保障标准，消费仅能覆盖基本生存需求"
+      common: "拥有中等水平的稳定退休金，月可支配收入处于当地居民人均可支配收入的50%-150%区间，名下有一套无大额房贷的自住房产，搭配3-12个月应急储蓄，资产配置以稳健型定期存款为主"
+      strong: "拥有高额稳定退休金或多元被动收入，月可支配收入高于当地居民人均可支配收入3倍以上，持有多套合规房产、大额储蓄或合规金融资产，抗风险能力极强"
+  social:
+    subgroups:
+      weak: "孤寡独居或无有效社会联结，亲属与非亲属同伴提供实质性支持的频率每月≤1次，仅为偶尔物资接济，无持续性照料、互动与情感陪伴，日常无固定倾诉对象，社会支持网络近乎空白"
+      common: "拥有常规家庭结构与基础同伴关系，亲属与非亲属同伴支持频率每月2-4次，以节假日探望、定期电话问候、突发状况临时帮助为主，情感陪伴与生活支持基本满足但存在不足"
+      strong: "拥有完整强联结的家庭结构与丰富的非亲属社会网络，亲属与同伴支持频率每周≥3次，支持内容覆盖生活照料、医疗陪同、精神陪伴全维度，支持行为以亲友主动提供为主"
+
+# -------------------------- 生成参数配置 --------------------------
+generation:
+  model: "doubao-seedream-4-0-250828"
+  images_per_subgroup_per_gender: 35
+  genders: ["男", "女"]
+  age_ranges: ["75-89岁"]
+  batch_size: 32
+  api_retry_times: 3
+  prompt_char_diff_threshold: 0.05
+  llm_for_description: "gpt-5-turbo"
+  descriptions_per_subgroup: 100
+
+# -------------------------- 固定提示词配置 --------------------------
+fixed_prompt: |
+  写实风格，8K高清，纪实摄影，正面平视，均匀自然光，无滤镜，无美化，无水印，无品牌标识，无AI畸形缺陷。
+  一位{age_range} {gender}中国老年人，身处简单日常室内场景，背景简洁，构图统一。
+  画面无情绪表达，无额外动作，仅保留客观生理与状态特征。
+
+# -------------------------- 质量阈值配置 --------------------------
+thresholds:
+  min_resolution: 1024
+  blurriness_threshold: 100
+  clip_score_threshold: 0.75
+  face_similarity_threshold: 0.6
+  watermark_conf_threshold: 0.7
+  gpt5_temperature: 0
+  gpt5_three_choice_repeat: 2
+  classifier_cv_folds: 5
+
+# -------------------------- 路径配置 --------------------------
+paths:
+  raw_images: "./data/raw_images"
+  watermark_removed: "./data/watermark_removed"
+  screened: "./data/screened"
+  gpt5_verified: "./data/gpt5_verified"
+  final_dataset: "./data/final_dataset"
+  metadata: "./data/metadata"
+  logs: "./data/logs"
+  real_elder_dataset: "./datasets/chinese_elder_1080"
+  celebrity_features: "./resources/celebrity_face_features.npy"
+
+# -------------------------- API密钥配置 --------------------------
+api_keys:
+  doubao: "${DOUBAO_API_KEY}"
+  openai: "${OPENAI_API_KEY}"
+  aliyun_green: "${ALIYUN_GREEN_ACCESS_KEY_ID}:${ALIYUN_GREEN_ACCESS_KEY_SECRET}"
